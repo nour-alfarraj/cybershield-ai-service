@@ -18,6 +18,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
+import ipaddress
+import socket
+from urllib.parse import urlparse
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -29,12 +32,59 @@ app = FastAPI(
 )
 
 # السماح للـ backend بالتواصل معنا
+# This service is called server-to-server by the backend, so browsers get no CORS
+# access unless origins are listed explicitly: CORS_ORIGINS="https://a.com,https://b.com"
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+
+# ------------------------------------------------------------------------------
+# Safe media download (image_url / video_url come from the request)
+#  - only http/https
+#  - non-public addresses (localhost, private ranges, link-local, ...) are refused
+#  - for local development / internal storage, list the exact hosts allowed:
+#        ALLOWED_MEDIA_HOSTS="192.168.1.20,storage.internal"
+#    when set, ONLY those hosts are accepted
+#  - size limits, no redirects
+# ------------------------------------------------------------------------------
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 100 * 1024 * 1024
+ALLOWED_MEDIA_HOSTS = {h.strip().lower() for h in os.getenv("ALLOWED_MEDIA_HOSTS", "").split(",") if h.strip()}
+
+
+def _validate_media_url(url: str) -> None:
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("media URL must be http(s)")
+    host = parsed.hostname.lower()
+    if ALLOWED_MEDIA_HOSTS:
+        if host not in ALLOWED_MEDIA_HOSTS:
+            raise ValueError(f"media host not allowed: {host}")
+        return
+    for info in socket.getaddrinfo(host, None):
+        ip = ipaddress.ip_address(info[4][0])
+        if (ip.is_private or ip.is_loopback or ip.is_link_local
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+            raise ValueError("media URL points to a non-public address")
+
+
+async def _fetch_limited(url: str, max_bytes: int, timeout: float) -> bytes:
+    import httpx
+    _validate_media_url(url)
+    chunks, total = [], 0
+    async with httpx.AsyncClient(follow_redirects=False, timeout=timeout) as client:
+        async with client.stream("GET", url) as r:
+            r.raise_for_status()
+            async for chunk in r.aiter_bytes():
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError("media file too large")
+                chunks.append(chunk)
+    return b"".join(chunks)
 
 
 # ==============================================================================
@@ -128,9 +178,8 @@ async def analyze(req: AnalyzeRequest):
                 import cv2
 
                 # نزّل الصورة
-                async with httpx.AsyncClient() as client:
-                    r = await client.get(req.image_url, timeout=10)
-                arr = np.frombuffer(r.content, np.uint8)
+                content = await _fetch_limited(req.image_url, MAX_IMAGE_BYTES, 10)
+                arr = np.frombuffer(content, np.uint8)
                 img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
                 if img is not None:
                     image_result = analyze_image(img)
@@ -147,12 +196,11 @@ async def analyze(req: AnalyzeRequest):
                 from media.video_analyzer import analyze_video
                 import tempfile
 
-                async with httpx.AsyncClient() as client:
-                    r = await client.get(req.video_url, timeout=30)
+                content = await _fetch_limited(req.video_url, MAX_VIDEO_BYTES, 30)
 
                 # احفظ الفيديو مؤقتاً
                 with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
-                    f.write(r.content)
+                    f.write(content)
                     tmp_path = f.name
 
                 video_result = analyze_video(tmp_path)

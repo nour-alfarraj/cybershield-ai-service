@@ -20,6 +20,7 @@ LABEL_AR = {
 }
 
 HYPOTHESIS_EN = "This message is an example of {}."
+NLI_MODEL = "joeddav/xlm-roberta-large-xnli"  # multilingual, trained on XNLI (needed for zero-shot)
 HYPOTHESIS_AR = "هذه الرسالة تحتوي على {}."
 
 KEYWORDS = {
@@ -214,8 +215,8 @@ def get_classifier():
     global _classifier
     if _classifier is None:
         from transformers import pipeline
-        logger.info("Loading XLM-RoBERTa...")
-        _classifier = pipeline("zero-shot-classification", model="xlm-roberta-base")
+        logger.info(f"Loading zero-shot NLI model: {NLI_MODEL}")
+        _classifier = pipeline("zero-shot-classification", model=NLI_MODEL)
     return _classifier
 
 

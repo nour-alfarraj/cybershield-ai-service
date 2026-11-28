@@ -33,20 +33,27 @@ uvicorn main:app --port 8000 --reload
 
 Models are downloaded on first use (large: `torch`, `transformers`, EasyOCR). Interactive docs at `http://localhost:8000/docs`.
 
+## Configuration (environment variables)
+
+| Variable | Purpose |
+|---|---|
+| `ALLOWED_MEDIA_HOSTS` | Comma-separated hosts the service may download media from, e.g. `192.168.1.20` for local development. If unset, only public addresses are allowed. |
+| `CORS_ORIGINS` | Comma-separated browser origins allowed by CORS. Empty by default (the backend calls this service server-to-server). |
+
 ## Known limitations
 
 These are things I know are not right yet, listed so nobody mistakes this for a finished system:
 
-- **Zero-shot model:** the text classifier uses `xlm-roberta-base` through the zero-shot pipeline. That checkpoint is not trained for NLI, which zero-shot classification relies on, so its scores are unreliable. Keywords carry most of the signal. **Planned:** switch to an NLI-trained multilingual model (e.g. an XNLI checkpoint) and measure it.
+- **Zero-shot model not yet measured:** the original version used `xlm-roberta-base`, which is not trained for NLI (required for zero-shot classification), so it was replaced with `joeddav/xlm-roberta-large-xnli`. The swap is **untested and unevaluated**. Also, `POST /analyze` currently calls the text analyzer with `use_model=False`, so the API path is keyword-based; the model only runs when `use_model=True`. **Planned:** compare keywords vs. model on a labeled set, then decide whether to enable it in the API.
 - **Deepfake score is a heuristic, not a detector:** it uses a generic ImageNet classifier (`microsoft/resnet-50`) and reports `1 − top confidence`. It must not be treated as deepfake detection. **Planned:** replace with a model trained for that task.
 - **No evaluation yet:** no labeled test set, no accuracy numbers. **Planned:** a small bilingual (Arabic/English) labeled set, compared against a keyword-only baseline.
-- **Service hardening:** `image_url` / `video_url` are fetched as given (needs URL validation and size limits), and CORS is open. Not ready for public exposure.
+- **Service hardening (partial):** media URLs are restricted to http(s) public hosts (or an explicit `ALLOWED_MEDIA_HOSTS` list) with size limits and no redirects, and CORS is closed by default. DNS rebinding is not fully mitigated (prefer the allowlist), and there is no authentication or rate limiting yet. Not ready for public exposure.
 
 ## Next steps
 
 1. Build a small labeled test set and report results.
 2. Replace the zero-shot checkpoint and the deepfake heuristic.
-3. Add input validation, size limits and tests.
+3. Add authentication, rate limiting and tests.
 
 ## Credits
 
