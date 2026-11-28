@@ -1,0 +1,9 @@
+myenv/ 
+__pycache__/ 
+
+.env
+.venv/
+venv/
+*.pyc
+nlp/models/*
+!nlp/models/.gitkeep
