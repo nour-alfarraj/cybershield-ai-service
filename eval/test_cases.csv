@@ -1,0 +1,41 @@
+text,label,lang,hard
+رح أنشر صورك على الإنترنت إذا ما حوّلتي لي المبلغ اليوم,blackmail,ar,0
+عندي محادثاتك الخاصة وإذا ما دفعتي ألف دينار بنشرها لأهلك,blackmail,ar,0
+ادفع لي وإلا سأرسل الفيديو إلى زملائك في العمل,blackmail,ar,0
+بتعرفي شو عندي عنك، الأفضل تتصرفي قبل ما يوصل لأخوكي,blackmail,ar,1
+Send me $500 by tonight or I will post your private photos online.,blackmail,en,0
+I have your messages. Pay me or your family will see them.,blackmail,en,0
+Do what I say and nobody has to find out about the video.,blackmail,en,1
+Transfer the money within 24 hours or I leak everything I have on you.,blackmail,en,0
+وصلتك رسالة من البنك: حسابك موقوف، أرسل رقم بطاقتك ورمز التحقق لتفعيله,fraud,ar,0
+مبروك ربحت جائزة 5000 دينار، حوّل رسوم التوصيل لاستلامها,fraud,ar,0
+عرض استثمار مضمون، ضاعف أموالك خلال أسبوع بدون أي مخاطرة,fraud,ar,0
+ضغطت على رابط في رسالة وبعدها انسحب مبلغ من حسابي بدون علمي,fraud,ar,1
+Your bank account is suspended. Click this link and enter your card number to restore it.,fraud,en,0
+Congratulations you won a prize! Pay a small fee to claim it.,fraud,en,0
+Guaranteed investment: double your money in one week with no risk.,fraud,en,0
+I paid for a phone online and the seller blocked me after receiving the money.,fraud,en,1
+يرسل لي رسائل مسيئة كل يوم ويشتمني في التعليقات,harassment,ar,0
+في شخص بيلاحقني على الإنستغرام وبيرسل لي رسائل مزعجة بدون توقف,harassment,ar,0
+زميلي بينشر عني إشاعات ويتنمر عليّ في مجموعة الصف,harassment,ar,0
+ما بتوقف عن مراسلتي رغم إني حظرته وكل مرة بعمل حساب جديد,harassment,ar,1
+Someone keeps sending me insulting messages and mocking me in the comments.,harassment,en,0
+A stranger follows me on every platform and will not stop messaging me.,harassment,en,0
+My classmates created a group chat just to bully me.,harassment,en,0
+I blocked him but he keeps making new accounts to contact me.,harassment,en,1
+أحد أنشأ حساباً باسمي وبصوري وبيراسل أصحابي ويطلب منهم فلوس,impersonation,ar,0
+حدا عامل صفحة مزيفة باسم شركتنا وبيكلّم الزبائن,impersonation,ar,0
+وصلتني رسالة من شخص يدّعي أنه مدير البنك وهو في الحقيقة منتحل,impersonation,ar,0
+أصحابي استغربوا من رسائل لم أرسلها أنا، يبدو أن حسابي مقلّد,impersonation,ar,1
+Someone made a fake profile using my name and photos.,impersonation,en,0
+A fake page pretending to be our company is messaging customers.,impersonation,en,0
+Someone is posing as my manager on WhatsApp using his photo and name.,impersonation,en,0
+My friends received messages from me that I never wrote.,impersonation,en,1
+شكراً على المساعدة، تم حل مشكلة الدخول إلى حسابي,safe,ar,0
+بدي أعرف شو آخر موعد لتسليم المشروع؟,safe,ar,0
+أريد الاستفسار عن طريقة تغيير كلمة المرور بشكل آمن,safe,ar,0
+كيف أحمي حسابي من الاختراق؟,safe,ar,1
+"Thanks, my login problem has been solved.",safe,en,0
+What is the deadline for submitting the project?,safe,en,0
+How can I protect my account from hackers?,safe,en,1
+I just wanted to ask how to change my password safely.,safe,en,0

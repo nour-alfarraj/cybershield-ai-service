@@ -19,8 +19,15 @@ LABEL_AR = {
     "safe":          "آمن",
 }
 
-HYPOTHESIS_EN = "This message is an example of {}."
-NLI_MODEL = "joeddav/xlm-roberta-large-xnli"  # multilingual, trained on XNLI (needed for zero-shot)
+HYPOTHESIS_EN = "This message is {}."
+LABEL_PHRASES = {
+    "blackmail": "a blackmail threat",
+    "fraud": "a scam or fraud attempt",
+    "harassment": "harassment or bullying",
+    "impersonation": "an attempt to impersonate someone",
+    "safe": "a normal harmless message",
+}
+NLI_MODEL = "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli"  # multilingual, trained on XNLI (needed for zero-shot)
 HYPOTHESIS_AR = "هذه الرسالة تحتوي على {}."
 
 KEYWORDS = {
@@ -222,10 +229,10 @@ def get_classifier():
 
 def zero_shot_classify(text: str, lang: str) -> tuple[str, float]:
     classifier = get_classifier()
-    hypothesis = HYPOTHESIS_AR if lang == "ar" else HYPOTHESIS_EN
-    result = classifier(text, candidate_labels=THREAT_LABELS,
-                        hypothesis_template=hypothesis, multi_label=False)
-    return result["labels"][0], round(result["scores"][0], 3)
+    result = classifier(text, candidate_labels=list(LABEL_PHRASES.values()),
+                        hypothesis_template=HYPOTHESIS_EN, multi_label=False)
+    inv = {v: k for k, v in LABEL_PHRASES.items()}
+    return inv[result["labels"][0]], round(result["scores"][0], 3)
 
 
 def analyze_text(text: str, use_model: bool = True) -> ThreatResult:
@@ -248,9 +255,16 @@ def analyze_text(text: str, use_model: bool = True) -> ThreatResult:
             final_conf  = min((kw_conf + model_conf) / 2 + 0.1, 0.98)
             method      = "combined"
         else:
-            final_label = model_label
-            final_conf  = model_conf
-            method      = "zero_shot"
+            # keywords found something and the model disagrees:
+            # trust the model only when it is confident
+            if kw_label != "safe" and model_conf < 0.60:
+                final_label = kw_label
+                final_conf  = kw_conf
+                method      = "keyword"
+            else:
+                final_label = model_label
+                final_conf  = model_conf
+                method      = "zero_shot"
         return ThreatResult(label=final_label, label_ar=LABEL_AR[final_label],
                             confidence=round(final_conf, 3), method=method,
                             matched_keywords=matched,

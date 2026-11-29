@@ -33,6 +33,15 @@ uvicorn main:app --port 8000 --reload
 
 Models are downloaded on first use (large: `torch`, `transformers`, EasyOCR). Interactive docs at `http://localhost:8000/docs`.
 
+## Evaluate
+
+```bash
+python eval/evaluate.py --no-model       # keywords only (fast, no download)
+python eval/evaluate.py --compare-base   # keywords vs. XNLI model vs. combined vs. xlm-roberta-base
+```
+
+Writes `eval/results.md` (accuracy, macro-F1, per-label precision/recall, confusion matrix, easy vs. hard cases, Arabic vs. English) and `eval/predictions.csv`. The first model run downloads about 2 GB.
+
 ## Configuration (environment variables)
 
 | Variable | Purpose |
@@ -46,12 +55,12 @@ These are things I know are not right yet, listed so nobody mistakes this for a 
 
 - **Zero-shot model not yet measured:** the original version used `xlm-roberta-base`, which is not trained for NLI (required for zero-shot classification), so it was replaced with `joeddav/xlm-roberta-large-xnli`. The swap is **untested and unevaluated**. Also, `POST /analyze` currently calls the text analyzer with `use_model=False`, so the API path is keyword-based; the model only runs when `use_model=True`. **Planned:** compare keywords vs. model on a labeled set, then decide whether to enable it in the API.
 - **Deepfake score is a heuristic, not a detector:** it uses a generic ImageNet classifier (`microsoft/resnet-50`) and reports `1 − top confidence`. It must not be treated as deepfake detection. **Planned:** replace with a model trained for that task.
-- **No evaluation yet:** no labeled test set, no accuracy numbers. **Planned:** a small bilingual (Arabic/English) labeled set, compared against a keyword-only baseline.
+- **Tiny evaluation set:** `eval/test_cases.csv` has 40 hand-written examples (20 Arabic, 20 English). It is enough to compare approaches, not to claim real-world accuracy. **Planned:** more examples, ideally written by several people and in more dialects.
 - **Service hardening (partial):** media URLs are restricted to http(s) public hosts (or an explicit `ALLOWED_MEDIA_HOSTS` list) with size limits and no redirects, and CORS is closed by default. DNS rebinding is not fully mitigated (prefer the allowlist), and there is no authentication or rate limiting yet. Not ready for public exposure.
 
 ## Next steps
 
-1. Build a small labeled test set and report results.
+1. Run the evaluation, report the results here, and grow the test set.
 2. Replace the zero-shot checkpoint and the deepfake heuristic.
 3. Add authentication, rate limiting and tests.
 
