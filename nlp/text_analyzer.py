@@ -3,6 +3,7 @@ ai/nlp/text_analyzer.py
 """
 
 import re
+import functools
 import logging
 from dataclasses import dataclass, field
 from typing import Optional
@@ -60,7 +61,7 @@ KEYWORDS = {
         # طلب مالي
         "بدي مبلغ","ابعثلي", "ابعتلي", "حوّل لحسابي", "حول لحسابي",
         "كل الناس رح تشوف",
-        "ابعثيلي", "ابعتيلي", "حوّلي لحسابي", "حولي لحسابي"
+        "ابعثيلي", "ابعتيلي", "حوّلي لحسابي", "حولي لحسابي",
         # عندي محتوى
         "مصوّرك", "مصورك", "عندي تسجيل صوتي",
         "مسجّل كل شي", "مسجل كل شي", "عندي صورك",
@@ -201,12 +202,17 @@ def preprocess(text: str) -> str:
     return text.lower()
 
 
+@functools.lru_cache(maxsize=None)
+def _norm(word: str) -> str:
+    return preprocess(word)
+
+
 def keyword_scan(text: str) -> tuple[str, float, list[str]]:
     text_lower = text.lower()
     scores: dict[str, list[str]] = {label: [] for label in KEYWORDS}
     for label, words in KEYWORDS.items():
         for word in words:
-            if word.lower() in text_lower:
+            if _norm(word) in text_lower:
                 scores[label].append(word)
     best_label = max(scores, key=lambda l: len(scores[l]))
     matched = scores[best_label]
