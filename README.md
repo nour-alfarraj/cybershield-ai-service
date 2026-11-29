@@ -51,7 +51,7 @@ Writes `eval/results.md` (accuracy, macro-F1, per-label precision/recall, confus
 
 ## Evaluation results
 
-Measured on a small hand-written set (40 examples: 20 Arabic, 20 English, 10 marked hard). The numbers are indicative, not a benchmark: one example is 2.5 points.
+Development set: 40 synthetic examples (20 Arabic, 20 English, 10 marked hard), written with Claude's help and reviewed by me. They are not real reports. The numbers are indicative, not a benchmark: one example is 2.5 points.
 
 | Mode | Accuracy | Macro-F1 | Easy acc. | Hard acc. | Arabic acc. | English acc. |
 |---|---|---|---|---|---|---|
@@ -67,13 +67,25 @@ What happened along the way:
 
 Reading the table: the combined mode ties the keywords on overall accuracy. It gains 2 hard cases and loses 2 easy ones, so it is a trade-off, not a win. The label wording was tuned on this same set, so the model numbers are optimistic. The API stays on keywords until a larger set shows a clear gain.
 
+### Held-out set (80 examples)
+
+After tuning on the 40 development examples, I measured on 80 new examples (40 Arabic, 40 English, 16 per label, 38 marked hard, many of them innocent messages containing trigger words such as "click here" or "congratulations"). Nothing was tuned on this set.
+
+| Mode | Accuracy | Macro-F1 | Easy acc. | Hard acc. | Arabic acc. | English acc. |
+|---|---|---|---|---|---|---|
+| Keywords only (used by the API) | 25% | 0.22 | 36% | 13% | 25% | 25% |
+| Zero-shot model only | 25% | 0.18 | 26% | 24% | 20% | 30% |
+| Keywords + model | 31% | 0.24 | 38% | 24% | 28% | 35% |
+
+Findings: all three modes are weak on unseen phrasing. Keywords alone are close to the 20% chance level, so the 45% on the development set was optimistic (the keyword list and label wording were developed against similar phrasing). The combined mode is best here, but 5 examples out of 80 is within noise. None of these classifiers is reliable on realistic messages, and the keyword path used by the API should be treated as a placeholder. Tuning keywords further on my own examples would only fit them; the realistic next step is a stronger classifier (for example LLM-based, or trained on real labeled data) measured on this same held-out set. Full tables: `eval/results_dev40.md` and `eval/results_heldout.md`.
+
 ## Known limitations
 
 These are things I know are not right yet, listed so nobody mistakes this for a finished system:
 
 - **Zero-shot model is experimental:** the original `xlm-roberta-base` is not trained for NLI (required for zero-shot classification), so it was replaced with `MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli`. It is evaluated above but did not beat the keyword baseline overall. `POST /analyze` calls the text analyzer with `use_model=False`, so the API path is keyword-based. **Planned:** larger test set, then decide whether to enable the model.
 - **Deepfake score is a heuristic, not a detector:** it uses a generic ImageNet classifier (`microsoft/resnet-50`) and reports `1 − top confidence`. It must not be treated as deepfake detection. **Planned:** replace with a model trained for that task.
-- **Tiny evaluation set:** `eval/test_cases.csv` has 40 hand-written examples (20 Arabic, 20 English). It is enough to compare approaches, not to claim real-world accuracy. **Planned:** more examples, ideally written by several people and in more dialects.
+- **Small synthetic evaluation sets:** `eval/test_cases.csv` (40 examples) and `eval/test_cases_heldout.csv` (80 examples) were written with Claude's help and reviewed by me; they are not real reports and were written by one person. They are enough to compare approaches, not to claim real-world accuracy. **Planned:** real or anonymized examples written by several people, in more dialects.
 - **Service hardening (partial):** media URLs are restricted to http(s) public hosts (or an explicit `ALLOWED_MEDIA_HOSTS` list) with size limits and no redirects, and CORS is closed by default. DNS rebinding is not fully mitigated (prefer the allowlist), and there is no authentication or rate limiting yet. Not ready for public exposure.
 - **Other known issues:** the temporary video file is only deleted on success; image and video analysis are synchronous inside an async endpoint and can block the service; the 500 response returns the raw error message.
 

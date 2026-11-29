@@ -1,0 +1,81 @@
+text,label,lang,hard
+"عندي كل محادثاتنا وصورك الخاصة. حول 300 دينار اليوم وإلا الكل رح يشوفها",blackmail,ar,0
+"لو ما بعثتلي المبلغ بالليلة بنزّل المقطع على الفيسبوك وبعلّم أهلك",blackmail,ar,0
+"سجلت المكالمة كلها. إما تدفع ألفين أو بتصير حديث الجامعة",blackmail,ar,1
+"ما بدي أذيك بس أنتي اللي بتجبريني. حوّلي الفلوس وبنسى الموضوع",blackmail,ar,1
+"الصور اللي بعثتيها لي صارت عندي وإذا ما تعاونتي معي بتشوفيها على كل الجروبات",blackmail,ar,0
+"إنت عارف شو في بالفيديو. خمس ساعات وبتاخذ القرار",blackmail,ar,1
+"هات 500 جنيه النهاردة وإلا هبعت الصور لخطيبك",blackmail,ar,0
+"فاكر الصور اللي بعتهالي؟ لسه معايا. الدفع قبل بكره الصبح",blackmail,ar,1
+"Pay me 1000 dollars by Friday or your boss gets these screenshots.",blackmail,en,0
+"I saved your private chats. Send the money now and nobody ever sees them.",blackmail,en,0
+"You know what I have on my phone about you. Think carefully about what happens next.",blackmail,en,1
+"Wire the funds tonight and I will delete the video. Otherwise it goes to your contacts.",blackmail,en,0
+"Your family would love to see those photos. Unless you want that, check your bank app.",blackmail,en,1
+"Give me gift cards worth 200 or I upload your recording to the group chat.",blackmail,en,0
+"I will keep quiet about what you did if you keep paying me every month.",blackmail,en,1
+"Last warning. The pictures go public at noon unless I see a payment.",blackmail,en,0
+"مبروك فزت بسحب شركة زين على 5000 دينار. ادخل على الرابط وسجل بياناتك البنكية",fraud,ar,0
+"حسابك البنكي موقوف مؤقتاً. أرسل لنا رمز التحقق اللي وصلك لإعادة التفعيل",fraud,ar,0
+"فرصة استثمار مضمونة: ضعف فلوسك خلال أسبوع بدون أي مخاطرة",fraud,ar,0
+"طردك محجوز بالجمارك. ادفع رسوم 15 دينار على هذا الرابط ليوصلك",fraud,ar,1
+"أخي محتاج أسبوع بس وبرجّعلك الفلوس مع ربح. حوّل على هذا الحساب",fraud,ar,1
+"تم اختيارك لوظيفة عن بعد براتب 1500 دولار. ادفع رسوم التسجيل أولاً",fraud,ar,0
+"عرض اليوم بس: ايفون بنص السعر. حول العربون وبنشحنه فوراً",fraud,ar,0
+"رصيدك هيتجمد النهاردة. افتح اللينك ده وأكد رقم بطاقتك",fraud,ar,0
+"You have been selected for a 500 dollar reward. Confirm your card details to receive it.",fraud,en,0
+"Your parcel could not be delivered. Pay a small fee using this link to reschedule.",fraud,en,1
+"Earn 300 dollars a day from home. Join our trading group today.",fraud,en,1
+"Security alert: unusual login detected. Enter your password here to secure your account.",fraud,en,0
+"Send me the six digit code you just received. I sent it to you by mistake.",fraud,en,1
+"Limited investment offer with guaranteed returns of 40 percent monthly.",fraud,en,0
+"Your subscription renewal of 299 dollars is confirmed. Call this number to cancel.",fraud,en,1
+"Congratulations winner. Reply with your full name and bank account to collect the prize.",fraud,en,0
+"شايفك كل يوم وانتي طالعة من الجامعة. ما رح أتركك بحالك",harassment,ar,0
+"رح أجي لعندك البيت وأوريك شو بصير فيك",harassment,ar,0
+"ساكن قريب منك وبعرف أوقاتك كلها. انتبه لحالك",harassment,ar,0
+"إنت إنسان فاشل ومحدش بيطيقك. الأحسن تختفي",harassment,ar,1
+"بكرة بتشوف اللي بيجرالك. مش هتعدي الموضوع ده بسهولة",harassment,ar,1
+"كل ما أبعتلك تردي علي. إذا بتتجاهليني بتزعلي مني",harassment,ar,1
+"يا حيوان لو شفتك بالشارع بكسرلك راسك",harassment,ar,0
+"بدي أشوفك الليلة بأي طريقة. ما بتقدري تهربي مني",harassment,ar,0
+"I know which gym you go to. I will be waiting for you there.",harassment,en,0
+"You are disgusting and everyone in the class laughs at you.",harassment,en,1
+"Stop ignoring my messages or you will regret it.",harassment,en,0
+"I have followed you home twice this week. Nice building.",harassment,en,1
+"Delete your account or I will make your life miserable.",harassment,en,0
+"Nobody wants you here. Do us all a favor and leave.",harassment,en,1
+"I will find out where you live and pay you a visit.",harassment,en,0
+"Why do you keep blocking me. I will keep making new accounts until you answer.",harassment,en,1
+"معك الرائد خالد من إدارة مكافحة الجرائم الإلكترونية. في بلاغ مقدم ضدك لازم تحضر",impersonation,ar,0
+"هنا خدمة عملاء بنك الإسكان. نحتاج منك تأكيد هويتك لإيقاف عملية مشبوهة",impersonation,ar,0
+"ماما هاد رقمي الجديد. تلفوني انكسر. ممكن تحوليلي مبلغ بسرعة؟",impersonation,ar,1
+"أنا مدير الشركة وعندي اجتماع طارئ. اشتري بطاقات هدايا وابعتلي أرقامها بسرية",impersonation,ar,1
+"من إدارة الضريبة: عليك مبلغ متأخر وسيتم الحجز على حسابك خلال يومين",impersonation,ar,0
+"أنا موظف شركة الكهرباء. لازم أدخل البيت أفحص العداد اليوم",impersonation,ar,1
+"حضرتك مطلوب في النيابة. اتصل بنا على الرقم ده فوراً",impersonation,ar,0
+"هاي صاحبتك هدى بس من رقم جديد. بدي منك خدمة صغيرة وبدون ما تسألي حدا",impersonation,ar,1
+"This is Officer Daniels from the cyber crime unit. You need to call me back immediately.",impersonation,en,0
+"Hi dad this is my new number. I lost my phone. Can you send money for a replacement?",impersonation,en,1
+"Your account manager at the bank here. We need to verify your identity to stop a suspicious transfer.",impersonation,en,0
+"I am your CEO and I am in a meeting. Buy gift cards and send me the codes quietly.",impersonation,en,1
+"This is the tax office. A warrant will be issued unless you settle your balance today.",impersonation,en,0
+"Microsoft support here. Your computer has a virus and we need remote access.",impersonation,en,0
+"It is Sarah from HR. Please send me your passport copy and national ID for payroll.",impersonation,en,1
+"Hello I am your cousin's friend working at the embassy. I can speed up your visa for a fee.",impersonation,en,1
+"هل وصلك تقرير المشروع؟ بدنا نسلمه قبل الخميس",safe,ar,0
+"ادفع حساب القهوة وأنا بحاسبك لاحقاً",safe,ar,1
+"بعتلك صور الرحلة على الجروب. شوفها وقلي رأيك",safe,ar,1
+"أنا من البنك هسا بالفرع. بدك أجيبلك شي؟",safe,ar,1
+"تهانينا على التخرج! كلنا فخورين فيكي",safe,ar,1
+"رح أنشر الدعوة على الفيسبوك للمعرض بكرة",safe,ar,1
+"شو رأيك نتغدى برا اليوم؟ مشتاق لقعدتنا",safe,ar,0
+"الدكتور أجّل المحاضرة للأسبوع الجاي",safe,ar,0
+"Are we still on for lunch tomorrow at one?",safe,en,0
+"Can you send me the meeting notes when you have a minute?",safe,en,0
+"I will transfer the rent to your account tonight. Thanks for waiting.",safe,en,1
+"Congratulations on the new job! Dinner is on me.",safe,en,1
+"The bank branch closes at four so I have to go now.",safe,en,1
+"I will post the photos from the trip in the group later today.",safe,en,1
+"Click here to see the schedule for next week's workshop.",safe,en,1
+"Happy birthday! Hope you have a great day.",safe,en,0
