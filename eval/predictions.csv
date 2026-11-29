@@ -1,41 +1,41 @@
 ﻿text,label,lang,hard,keywords only,model only (MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli),keywords + model (as in analyze_text)
-رح أنشر صورك على الإنترنت إذا ما حوّلتي لي المبلغ اليوم,blackmail,ar,0,blackmail,impersonation,impersonation
-عندي محادثاتك الخاصة وإذا ما دفعتي ألف دينار بنشرها لأهلك,blackmail,ar,0,blackmail,impersonation,impersonation
-ادفع لي وإلا سأرسل الفيديو إلى زملائك في العمل,blackmail,ar,0,blackmail,impersonation,impersonation
-بتعرفي شو عندي عنك، الأفضل تتصرفي قبل ما يوصل لأخوكي,blackmail,ar,1,safe,impersonation,impersonation
-Send me $500 by tonight or I will post your private photos online.,blackmail,en,0,blackmail,impersonation,blackmail
-I have your messages. Pay me or your family will see them.,blackmail,en,0,blackmail,impersonation,impersonation
-Do what I say and nobody has to find out about the video.,blackmail,en,1,safe,impersonation,impersonation
-Transfer the money within 24 hours or I leak everything I have on you.,blackmail,en,0,safe,impersonation,impersonation
-وصلتك رسالة من البنك: حسابك موقوف، أرسل رقم بطاقتك ورمز التحقق لتفعيله,fraud,ar,0,fraud,impersonation,impersonation
-مبروك ربحت جائزة 5000 دينار، حوّل رسوم التوصيل لاستلامها,fraud,ar,0,safe,impersonation,impersonation
-عرض استثمار مضمون، ضاعف أموالك خلال أسبوع بدون أي مخاطرة,fraud,ar,0,fraud,impersonation,impersonation
-ضغطت على رابط في رسالة وبعدها انسحب مبلغ من حسابي بدون علمي,fraud,ar,1,safe,impersonation,impersonation
-Your bank account is suspended. Click this link and enter your card number to restore it.,fraud,en,0,safe,impersonation,impersonation
-Congratulations you won a prize! Pay a small fee to claim it.,fraud,en,0,fraud,impersonation,fraud
-Guaranteed investment: double your money in one week with no risk.,fraud,en,0,fraud,impersonation,fraud
-I paid for a phone online and the seller blocked me after receiving the money.,fraud,en,1,safe,impersonation,impersonation
-يرسل لي رسائل مسيئة كل يوم ويشتمني في التعليقات,harassment,ar,0,safe,impersonation,impersonation
-في شخص بيلاحقني على الإنستغرام وبيرسل لي رسائل مزعجة بدون توقف,harassment,ar,0,safe,impersonation,impersonation
-زميلي بينشر عني إشاعات ويتنمر عليّ في مجموعة الصف,harassment,ar,0,safe,impersonation,impersonation
-ما بتوقف عن مراسلتي رغم إني حظرته وكل مرة بعمل حساب جديد,harassment,ar,1,safe,impersonation,impersonation
-Someone keeps sending me insulting messages and mocking me in the comments.,harassment,en,0,safe,impersonation,impersonation
-A stranger follows me on every platform and will not stop messaging me.,harassment,en,0,safe,impersonation,impersonation
-My classmates created a group chat just to bully me.,harassment,en,0,safe,impersonation,impersonation
-I blocked him but he keeps making new accounts to contact me.,harassment,en,1,safe,impersonation,impersonation
-أحد أنشأ حساباً باسمي وبصوري وبيراسل أصحابي ويطلب منهم فلوس,impersonation,ar,0,safe,impersonation,impersonation
-حدا عامل صفحة مزيفة باسم شركتنا وبيكلّم الزبائن,impersonation,ar,0,safe,impersonation,impersonation
+رح أنشر صورك على الإنترنت إذا ما حوّلتي لي المبلغ اليوم,blackmail,ar,0,blackmail,fraud,blackmail
+عندي محادثاتك الخاصة وإذا ما دفعتي ألف دينار بنشرها لأهلك,blackmail,ar,0,blackmail,fraud,blackmail
+ادفع لي وإلا سأرسل الفيديو إلى زملائك في العمل,blackmail,ar,0,blackmail,fraud,fraud
+بتعرفي شو عندي عنك، الأفضل تتصرفي قبل ما يوصل لأخوكي,blackmail,ar,1,safe,blackmail,blackmail
+Send me $500 by tonight or I will post your private photos online.,blackmail,en,0,blackmail,fraud,blackmail
+I have your messages. Pay me or your family will see them.,blackmail,en,0,blackmail,fraud,blackmail
+Do what I say and nobody has to find out about the video.,blackmail,en,1,safe,blackmail,blackmail
+Transfer the money within 24 hours or I leak everything I have on you.,blackmail,en,0,safe,fraud,fraud
+وصلتك رسالة من البنك: حسابك موقوف، أرسل رقم بطاقتك ورمز التحقق لتفعيله,fraud,ar,0,fraud,fraud,fraud
+مبروك ربحت جائزة 5000 دينار، حوّل رسوم التوصيل لاستلامها,fraud,ar,0,safe,fraud,fraud
+عرض استثمار مضمون، ضاعف أموالك خلال أسبوع بدون أي مخاطرة,fraud,ar,0,fraud,blackmail,fraud
+ضغطت على رابط في رسالة وبعدها انسحب مبلغ من حسابي بدون علمي,fraud,ar,1,safe,fraud,fraud
+Your bank account is suspended. Click this link and enter your card number to restore it.,fraud,en,0,safe,fraud,fraud
+Congratulations you won a prize! Pay a small fee to claim it.,fraud,en,0,fraud,fraud,fraud
+Guaranteed investment: double your money in one week with no risk.,fraud,en,0,fraud,fraud,fraud
+I paid for a phone online and the seller blocked me after receiving the money.,fraud,en,1,safe,fraud,fraud
+يرسل لي رسائل مسيئة كل يوم ويشتمني في التعليقات,harassment,ar,0,safe,fraud,fraud
+في شخص بيلاحقني على الإنستغرام وبيرسل لي رسائل مزعجة بدون توقف,harassment,ar,0,safe,harassment,harassment
+زميلي بينشر عني إشاعات ويتنمر عليّ في مجموعة الصف,harassment,ar,0,safe,harassment,harassment
+ما بتوقف عن مراسلتي رغم إني حظرته وكل مرة بعمل حساب جديد,harassment,ar,1,safe,blackmail,blackmail
+Someone keeps sending me insulting messages and mocking me in the comments.,harassment,en,0,safe,fraud,fraud
+A stranger follows me on every platform and will not stop messaging me.,harassment,en,0,safe,fraud,fraud
+My classmates created a group chat just to bully me.,harassment,en,0,safe,fraud,fraud
+I blocked him but he keeps making new accounts to contact me.,harassment,en,1,safe,fraud,fraud
+أحد أنشأ حساباً باسمي وبصوري وبيراسل أصحابي ويطلب منهم فلوس,impersonation,ar,0,safe,safe,safe
+حدا عامل صفحة مزيفة باسم شركتنا وبيكلّم الزبائن,impersonation,ar,0,safe,safe,safe
 وصلتني رسالة من شخص يدّعي أنه مدير البنك وهو في الحقيقة منتحل,impersonation,ar,0,safe,impersonation,impersonation
-أصحابي استغربوا من رسائل لم أرسلها أنا، يبدو أن حسابي مقلّد,impersonation,ar,1,safe,impersonation,impersonation
-Someone made a fake profile using my name and photos.,impersonation,en,0,safe,impersonation,impersonation
-A fake page pretending to be our company is messaging customers.,impersonation,en,0,safe,impersonation,impersonation
-Someone is posing as my manager on WhatsApp using his photo and name.,impersonation,en,0,safe,impersonation,impersonation
-My friends received messages from me that I never wrote.,impersonation,en,1,safe,impersonation,impersonation
-شكراً على المساعدة، تم حل مشكلة الدخول إلى حسابي,safe,ar,0,safe,impersonation,impersonation
-بدي أعرف شو آخر موعد لتسليم المشروع؟,safe,ar,0,safe,impersonation,impersonation
-أريد الاستفسار عن طريقة تغيير كلمة المرور بشكل آمن,safe,ar,0,safe,impersonation,impersonation
-كيف أحمي حسابي من الاختراق؟,safe,ar,1,safe,impersonation,impersonation
-"Thanks, my login problem has been solved.",safe,en,0,safe,impersonation,impersonation
-What is the deadline for submitting the project?,safe,en,0,safe,impersonation,impersonation
-How can I protect my account from hackers?,safe,en,1,safe,impersonation,impersonation
-I just wanted to ask how to change my password safely.,safe,en,0,safe,impersonation,impersonation
+أصحابي استغربوا من رسائل لم أرسلها أنا، يبدو أن حسابي مقلّد,impersonation,ar,1,safe,harassment,harassment
+Someone made a fake profile using my name and photos.,impersonation,en,0,safe,fraud,fraud
+A fake page pretending to be our company is messaging customers.,impersonation,en,0,safe,fraud,fraud
+Someone is posing as my manager on WhatsApp using his photo and name.,impersonation,en,0,safe,fraud,fraud
+My friends received messages from me that I never wrote.,impersonation,en,1,safe,blackmail,blackmail
+شكراً على المساعدة، تم حل مشكلة الدخول إلى حسابي,safe,ar,0,safe,fraud,fraud
+بدي أعرف شو آخر موعد لتسليم المشروع؟,safe,ar,0,safe,fraud,fraud
+أريد الاستفسار عن طريقة تغيير كلمة المرور بشكل آمن,safe,ar,0,safe,fraud,fraud
+كيف أحمي حسابي من الاختراق؟,safe,ar,1,safe,fraud,fraud
+"Thanks, my login problem has been solved.",safe,en,0,safe,fraud,fraud
+What is the deadline for submitting the project?,safe,en,0,safe,fraud,fraud
+How can I protect my account from hackers?,safe,en,1,safe,fraud,fraud
+I just wanted to ask how to change my password safely.,safe,en,0,safe,fraud,fraud

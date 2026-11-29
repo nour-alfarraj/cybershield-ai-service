@@ -19,13 +19,13 @@ LABEL_AR = {
     "safe":          "آمن",
 }
 
-HYPOTHESIS_EN = "This message is {}."
+HYPOTHESIS_EN = "{}"
 LABEL_PHRASES = {
-    "blackmail": "a blackmail threat",
-    "fraud": "a scam or fraud attempt",
-    "harassment": "harassment or bullying",
-    "impersonation": "an attempt to impersonate someone",
-    "safe": "a normal harmless message",
+    "blackmail": "The writer is threatening to expose private information unless the reader pays or obeys.",
+    "fraud": "The writer is trying to trick the reader into sending money or personal details.",
+    "harassment": "The writer is insulting, bullying or harassing the reader.",
+    "impersonation": "The writer is pretending to be someone else, such as a bank, a company or a family member.",
+    "safe": "The writer is having an ordinary, friendly conversation.",
 }
 NLI_MODEL = "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli"  # multilingual, trained on XNLI (needed for zero-shot)
 HYPOTHESIS_AR = "هذه الرسالة تحتوي على {}."

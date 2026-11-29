@@ -67,3 +67,15 @@ These are things I know are not right yet, listed so nobody mistakes this for a 
 ## Credits
 
 Developed as part of the Cyber-Shield team project. Backend and mobile app: my teammates.
+
+### Revised hypotheses (second run)
+
+The first run used short label phrases ("a blackmail threat") and the model collapsed to one class. A sanity check confirmed the model itself works (entailment 0.95, contradiction 0.99 on a clear pair), so the labels were rewritten as full statements about the writer ("The writer is threatening to expose private information...").
+
+| Mode | Accuracy | Macro-F1 | Hard acc. | Arabic acc. | English acc. |
+|---|---|---|---|---|---|
+| Keywords only (used by the API) | 42% | 0.37 | 20% | 45% | 40% |
+| Zero-shot model only | 30% | 0.25 | 40% | 35% | 25% |
+| Keywords + model | 42% | 0.36 | 40% | 50% | 35% |
+
+The combined mode matches keywords on overall accuracy and does better on the hard cases, but with 10 hard examples this is two cases, not a conclusion. The API stays on keywords until the test set is larger (100+ examples). The wording was tuned once on this same set, so these numbers are optimistic.
