@@ -44,7 +44,6 @@ SCORE_RULES = {
     "text_conf_high":     15,
     "text_conf_medium":    8,
     "image_has_faces":    10,
-    "video_deepfake":     35,
     "video_explicit":     30,
     "video_has_text":     10,
     "media_text_threat":  20,
@@ -55,19 +54,13 @@ FORCE_HIGH_RULES = [
         "condition": lambda t, i, v: (
             t and t.label == "harassment" and t.confidence >= 0.85
         ),
-        "reason": "تهديد خطير بالأذى الجسدي",
+        "reason": "مؤشرات تحرش أو تهديد متعددة",
     },
     {
         "condition": lambda t, i, v: (
             t and t.label == "blackmail" and t.confidence >= 0.90
         ),
-        "reason": "ابتزاز مؤكد بثقة عالية",
-    },
-    {
-        "condition": lambda t, i, v: (
-            v and v.is_deepfake and v.is_explicit
-        ),
-        "reason": "ابتزاز جنسي بفيديو مزيف",
+        "reason": "مؤشرات ابتزاز متعددة",
     },
     {
         "condition": lambda t, i, v: (
@@ -89,14 +82,14 @@ class ThreatReport:
     status_message:    str
     forced_high:       bool = False
     force_high_reason: str  = ""
-    text_label:        str   = "safe"
-    text_label_ar:     str   = "آمن"
+    text_label:        str   = "uncertain"
+    text_label_ar:     str   = "بحاجة لمراجعة"
     text_confidence:   float = 0.0
     risk_factors:      list[str] = field(default_factory=list)
     recommendations:   list[str] = field(default_factory=list)
     has_explicit_image: bool = False
     has_explicit_video: bool = False
-    has_deepfake:       bool = False
+    has_deepfake:       Optional[bool] = None
     has_faces:          bool = False
     extracted_text:     str  = ""
     score_breakdown:    dict = field(default_factory=dict)
@@ -105,7 +98,7 @@ class ThreatReport:
 
 def calculate_evidence_strength(text_result, image_result=None, video_result=None):
     if video_result and not video_result.error:
-        if video_result.is_deepfake or video_result.is_explicit:
+        if video_result.is_explicit:
             return EvidenceStrength.STRONG
     if image_result and not image_result.error:
         if image_result.ocr.raw_text:
@@ -116,21 +109,7 @@ def calculate_evidence_strength(text_result, image_result=None, video_result=Non
 
 
 def get_status_message(level, strength):
-    messages = {
-        (ThreatLevel.HIGH,   EvidenceStrength.STRONG):       "🔴 تهديد مؤكد — دليل ملموس قابل للإثبات قانونياً",
-        (ThreatLevel.HIGH,   EvidenceStrength.MODERATE):     "🔴 تهديد قوي — أدلة جزئية، يُنصح بجمع المزيد",
-        (ThreatLevel.HIGH,   EvidenceStrength.WEAK):         "🔴 تهديد محتمل — النص وحده غير كافٍ للملاحقة",
-        (ThreatLevel.HIGH,   EvidenceStrength.INSUFFICIENT): "🔴 تهديد محتمل — لا توجد أدلة ملموسة بعد",
-        (ThreatLevel.MEDIUM, EvidenceStrength.STRONG):       "🟠 تهديد موثق — يحتاج متابعة رسمية",
-        (ThreatLevel.MEDIUM, EvidenceStrength.MODERATE):     "🟠 تهديد جزئي — يحتاج تحقيق إضافي",
-        (ThreatLevel.MEDIUM, EvidenceStrength.WEAK):         "🟠 رسالة مشبوهة — راقب الموقف",
-        (ThreatLevel.MEDIUM, EvidenceStrength.INSUFFICIENT): "🟠 مشبوه — لا توجد أدلة كافية",
-        (ThreatLevel.LOW,    EvidenceStrength.STRONG):       "🟡 خطر منخفض — دليل موجود لكن التهديد غير حاد",
-        (ThreatLevel.LOW,    EvidenceStrength.MODERATE):     "🟡 خطر منخفض — راقب الموقف",
-        (ThreatLevel.LOW,    EvidenceStrength.WEAK):         "🟡 رسالة مشبوهة — احتفظ بها للمرجعية",
-        (ThreatLevel.LOW,    EvidenceStrength.INSUFFICIENT): "🟡 لا يوجد تهديد واضح",
-    }
-    return messages.get((level, strength), "لا يمكن تحديد مستوى الخطر")
+    return f"أولوية المراجعة: {LEVEL_META[level]['ar']} | مؤشرات أولية تحتاج مراجعة بشرية"
 
 
 def calculate_score(text_result, image_result=None, video_result=None):
@@ -143,7 +122,7 @@ def calculate_score(text_result, image_result=None, video_result=None):
             breakdown[key] = points
             total += points
             risk_factors.append(f"النص: {text_result.label_ar} ({text_result.confidence:.0%})")
-        conf = text_result.confidence
+        conf = text_result.confidence if points else 0
         if conf >= 0.80:
             breakdown["text_conf_high"] = SCORE_RULES["text_conf_high"]
             total += SCORE_RULES["text_conf_high"]
@@ -161,16 +140,15 @@ def calculate_score(text_result, image_result=None, video_result=None):
         if image_result.ocr.raw_text:
             from nlp.text_analyzer import analyze_text
             ocr_t = analyze_text(image_result.ocr.raw_text, use_model=False)
-            if ocr_t.label != "safe":
+            if ocr_t.error:
+                raise ValueError("OCR classification failed")
+            if (ocr_t.label not in ("safe", "uncertain")
+                    and ocr_t.cleaned_text != getattr(text_result, "cleaned_text", "")):
                 breakdown["media_text_threat"] = SCORE_RULES["media_text_threat"]
                 total += SCORE_RULES["media_text_threat"]
                 risk_factors.append(f"نص مشبوه بالصورة: {ocr_t.label_ar}")
 
     if video_result and not video_result.error:
-        if video_result.is_deepfake:
-            breakdown["video_deepfake"] = SCORE_RULES["video_deepfake"]
-            total += SCORE_RULES["video_deepfake"]
-            risk_factors.append(f"فيديو مزيف {video_result.deepfake_confidence:.0%}")
         if video_result.is_explicit:
             breakdown["video_explicit"] = SCORE_RULES["video_explicit"]
             total += SCORE_RULES["video_explicit"]
@@ -195,18 +173,12 @@ def get_recommendations(level, strength, report_data) -> list[str]:
         recs.append("🔴 تواصل فوري مع الجهات القانونية")
         recs.append("📸 احتفظ بجميع الأدلة ولا تحذف أي رسالة")
         recs.append("🔒 لا تستجب للمطالب ولا تدفع")
-        if report_data.get("has_deepfake"):
-            recs.append("🤖 الفيديو مزيف — يمكن إثبات ذلك قانونياً")
-        if report_data.get("has_explicit_video"):
-            recs.append("⚖️ هذا ابتزاز جنسي — جريمة يعاقب عليها القانون")
         if strength in [EvidenceStrength.WEAK, EvidenceStrength.INSUFFICIENT]:
             recs.append("📂 حاول توثيق أدلة إضافية")
     elif level == ThreatLevel.MEDIUM:
         recs.append("🟠 وثّق جميع الرسائل")
         recs.append("🚫 اقطع التواصل مع المشتبه به")
         recs.append("👮 قدّم بلاغاً رسمياً")
-        if strength == EvidenceStrength.STRONG:
-            recs.append("✅ الأدلة كافية لتقديم بلاغ")
     else:
         recs.append("🟡 راقب الموقف")
         recs.append("📋 احتفظ بسجل للرسائل المشبوهة")
@@ -231,36 +203,37 @@ def classify_threat(text_result, image_result=None, video_result=None) -> Threat
         strength = calculate_evidence_strength(text_result, image_result, video_result)
         status   = get_status_message(level, strength)
 
-        has_faces = has_deepfake = has_explicit_video = False
+        has_faces = has_explicit_video = False
         extracted_text = ""
         if image_result and not image_result.error:
             has_faces      = image_result.has_faces
             extracted_text = image_result.ocr.raw_text
         if video_result and not video_result.error:
-            has_deepfake       = video_result.is_deepfake
             has_explicit_video = video_result.is_explicit
             extracted_text     = extracted_text or video_result.extracted_text
 
         recs = get_recommendations(level, strength, {
-            "has_deepfake": has_deepfake,
             "has_explicit_video": has_explicit_video,
         })
 
+        if text_result and text_result.label == "uncertain":
+            status = "تعذّر تحديد نوع البلاغ. يلزم التحقق البشري حتى لو كانت النقاط منخفضة."
+            recs = ["راجع البلاغ والمرفقات يدويًا."]
         return ThreatReport(
             threat_level=level, threat_level_ar=meta["ar"],
             total_score=total_score, color=meta["color"],
             evidence_strength=strength, status_message=status,
             forced_high=forced_high, force_high_reason=force_high_reason,
-            text_label=text_result.label if text_result else "safe",
-            text_label_ar=text_result.label_ar if text_result else "آمن",
+            text_label=text_result.label if text_result else "uncertain",
+            text_label_ar=text_result.label_ar if text_result else "بحاجة لمراجعة",
             text_confidence=text_result.confidence if text_result else 0.0,
             risk_factors=risk_factors, recommendations=recs,
-            has_deepfake=has_deepfake, has_explicit_video=has_explicit_video,
+            has_explicit_video=has_explicit_video,
             has_faces=has_faces, extracted_text=extracted_text,
             score_breakdown=breakdown,
         )
     except Exception as e:
-        logger.error(f"threat_classifier error: {e}")
+        logger.error("Risk scoring failed")
         return ThreatReport(
             threat_level=ThreatLevel.LOW, threat_level_ar="خطأ",
             total_score=0, color="⚪",

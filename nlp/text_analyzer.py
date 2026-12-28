@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 THREAT_LABELS = ["blackmail", "fraud", "harassment", "impersonation", "safe"]
 
 LABEL_AR = {
+    "uncertain": "بحاجة لمراجعة",
     "blackmail":     "ابتزاز",
     "fraud":         "احتيال",
     "harassment":    "تحرش أو تهديد",
@@ -212,12 +213,12 @@ def keyword_scan(text: str) -> tuple[str, float, list[str]]:
     scores: dict[str, list[str]] = {label: [] for label in KEYWORDS}
     for label, words in KEYWORDS.items():
         for word in words:
-            if _norm(word) in text_lower:
+            if _norm(word) and _norm(word) in text_lower:
                 scores[label].append(word)
     best_label = max(scores, key=lambda l: len(scores[l]))
     matched = scores[best_label]
     if not matched:
-        return "safe", 0.5, []
+        return "uncertain", 0.0, []
     confidence = min(0.5 + len(matched) * 0.15, 0.95)
     return best_label, round(confidence, 3), matched
 
@@ -244,8 +245,8 @@ def zero_shot_classify(text: str, lang: str) -> tuple[str, float]:
 def analyze_text(text: str, use_model: bool = True) -> ThreatResult:
     try:
         if not text or not text.strip():
-            return ThreatResult(label="safe", label_ar=LABEL_AR["safe"],
-                                confidence=1.0, method="keyword",
+            return ThreatResult(label="uncertain", label_ar=LABEL_AR["uncertain"],
+                                confidence=0.0, method="keyword",
                                 detected_language="unknown", cleaned_text="")
         lang    = detect_language(text)
         cleaned = preprocess(text)
@@ -263,7 +264,7 @@ def analyze_text(text: str, use_model: bool = True) -> ThreatResult:
         else:
             # keywords found something and the model disagrees:
             # trust the model only when it is confident
-            if kw_label != "safe" and model_conf < 0.60:
+            if kw_label not in ("safe", "uncertain") and model_conf < 0.60:
                 final_label = kw_label
                 final_conf  = kw_conf
                 method      = "keyword"
@@ -276,8 +277,8 @@ def analyze_text(text: str, use_model: bool = True) -> ThreatResult:
                             matched_keywords=matched,
                             detected_language=lang, cleaned_text=cleaned)
     except Exception as e:
-        logger.error(f"text_analyzer error: {e}")
-        return ThreatResult(label="safe", label_ar=LABEL_AR["safe"],
+        logger.error("Text analysis failed")
+        return ThreatResult(label="uncertain", label_ar=LABEL_AR["uncertain"],
                             confidence=0.0, method="error", error=str(e))
 
 

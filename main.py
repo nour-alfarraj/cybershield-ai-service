@@ -10,6 +10,9 @@ Port: 8000
 
 import logging
 import sys
+import asyncio
+import tempfile
+from pathlib import Path
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +25,7 @@ import ipaddress
 import socket
 from urllib.parse import urlparse
 
-logging.basicConfig(level=logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
@@ -74,7 +77,7 @@ def _validate_media_url(url: str) -> None:
 
 async def _fetch_limited(url: str, max_bytes: int, timeout: float) -> bytes:
     import httpx
-    _validate_media_url(url)
+    await asyncio.to_thread(_validate_media_url, url)
     chunks, total = [], 0
     async with httpx.AsyncClient(follow_redirects=False, timeout=timeout) as client:
         async with client.stream("GET", url) as r:
@@ -102,7 +105,7 @@ class AnalyzeResponse(BaseModel):
     report_id:        str
     threat_level:     str    # LOW / MEDIUM / HIGH
     threat_level_ar:  str    # خطر منخفض / متوسط / عالي
-    label:            str    # blackmail / fraud / harassment / impersonation / safe
+    label:            str    # blackmail / fraud / harassment / impersonation / uncertain
     label_ar:         str    # ابتزاز / احتيال / ...
     confidence:       float  # 0.0 - 1.0
     evidence_strength: str   # غير كافٍ / ضعيف / متوسط / قوي
@@ -110,7 +113,8 @@ class AnalyzeResponse(BaseModel):
     risk_factors:     list[str]
     recommendations:  list[str]
     extracted_text:   Optional[str] = None
-    is_deepfake:      bool = False
+    is_deepfake:      Optional[bool] = None  # not assessed
+    needs_review:     bool
     is_explicit:      bool = False
     score:            int = 0
 
@@ -125,10 +129,11 @@ async def startup():
     try:
         from nlp.text_analyzer import analyze_text
         # اختبار سريع عشان نتأكد إن كل شي شغّال
-        analyze_text("test", use_model=False)
+        if analyze_text("test", use_model=False).error:
+            raise RuntimeError("Startup check failed")
         logger.info("✅ text_analyzer loaded")
-    except Exception as e:
-        logger.warning(f"⚠️ text_analyzer: {e}")
+    except Exception:
+        raise RuntimeError("Text analysis unavailable") from None
 
     logger.info("✅ AI microservice ready on port 8000")
 
@@ -146,6 +151,43 @@ def root():
 def health():
     """الـ backend بيتحقق من هاد الـ endpoint إنك شغّالة"""
     return {"status": "healthy"}
+
+
+class MediaError(ValueError):
+    pass
+
+
+async def _load_media(url, max_bytes, timeout, decoder):
+    import httpx
+    try:
+        content = await _fetch_limited(url, max_bytes, timeout)
+        result = await asyncio.to_thread(decoder, content)
+    except (ValueError, httpx.HTTPError, socket.gaierror) as exc:
+        raise MediaError() from exc
+    if result.error:
+        raise MediaError()
+    return result
+
+
+def _read_image(content):
+    from media.image_analyzer import analyze_image
+    import numpy as np
+    import cv2
+    try:
+        image = cv2.imdecode(np.frombuffer(content, np.uint8), cv2.IMREAD_COLOR)
+    except cv2.error as exc:
+        raise MediaError() from exc
+    if image is None:
+        raise ValueError("Invalid image")
+    return analyze_image(image)
+
+
+def _read_video(content):
+    from media.video_analyzer import analyze_video
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "input.mp4"
+        path.write_bytes(content)
+        return analyze_video(str(path))
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
@@ -167,63 +209,24 @@ async def analyze(req: AnalyzeRequest):
 
         image_result = None
         video_result = None
-        final_text   = req.text or ""
-
-        # ── تحليل الصورة ──────────────────────────────────────────────
+        final_text = (req.text or "").strip()
         if req.image_url:
-            try:
-                import httpx
-                from media.image_analyzer import analyze_image
-                import numpy as np
-                import cv2
+            image_result = await _load_media(req.image_url, MAX_IMAGE_BYTES, 10, _read_image)
+            final_text = final_text or image_result.ocr.raw_text.strip()
 
-                # نزّل الصورة
-                content = await _fetch_limited(req.image_url, MAX_IMAGE_BYTES, 10)
-                arr = np.frombuffer(content, np.uint8)
-                img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-                if img is not None:
-                    image_result = analyze_image(img)
-                    if image_result.ocr.raw_text and not final_text:
-                        final_text = image_result.ocr.raw_text
-                        logger.info(f"OCR: {final_text[:60]}")
-            except Exception as e:
-                logger.warning(f"image analysis skipped: {e}")
-
-        # ── تحليل الفيديو ──────────────────────────────────────────────
         if req.video_url:
-            try:
-                import httpx
-                from media.video_analyzer import analyze_video
-                import tempfile
+            video_result = await _load_media(req.video_url, MAX_VIDEO_BYTES, 30, _read_video)
+            final_text = final_text or video_result.extracted_text.strip()
 
-                content = await _fetch_limited(req.video_url, MAX_VIDEO_BYTES, 30)
-
-                # احفظ الفيديو مؤقتاً
-                with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
-                    f.write(content)
-                    tmp_path = f.name
-
-                video_result = analyze_video(tmp_path)
-                if video_result.extracted_text and not final_text:
-                    final_text = video_result.extracted_text
-
-                import os
-                os.unlink(tmp_path)
-            except Exception as e:
-                logger.warning(f"video analysis skipped: {e}")
-
-        # ── تحليل النص ────────────────────────────────────────────────
         if not final_text.strip():
             raise HTTPException(status_code=400, detail="No text to analyze")
 
         text_result = analyze_text(final_text, use_model=False)
-        report      = classify_threat(text_result, image_result, video_result)
-
-        logger.info(
-            f"report={req.report_id} | "
-            f"{report.threat_level} | {text_result.label_ar} | "
-            f"{text_result.confidence:.0%}"
-        )
+        if text_result.error:
+            raise RuntimeError("Text analysis failed")
+        report = classify_threat(text_result, image_result, video_result)
+        if report.error:
+            raise RuntimeError("Scoring failed")
 
         return AnalyzeResponse(
             report_id        = req.report_id,
@@ -237,13 +240,15 @@ async def analyze(req: AnalyzeRequest):
             risk_factors     = report.risk_factors,
             recommendations  = report.recommendations,
             extracted_text   = report.extracted_text or None,
-            is_deepfake      = report.has_deepfake,
+            needs_review     = text_result.label == "uncertain",
             is_explicit      = report.has_explicit_video,
             score            = report.total_score,
         )
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"analyze error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+    except MediaError:
+        raise HTTPException(status_code=422, detail="Could not process supplied media") from None
+    except Exception:
+        logger.error("Report analysis failed")
+        raise HTTPException(status_code=500, detail="Analysis failed") from None

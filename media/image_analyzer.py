@@ -3,7 +3,6 @@ ai/media/image_analyzer.py
 """
 
 import cv2
-import easyocr
 import numpy as np
 from PIL import Image
 from pathlib import Path
@@ -13,9 +12,10 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-_reader: Optional[easyocr.Reader] = None
+_reader = None
 
-def get_reader() -> easyocr.Reader:
+def get_reader():
+    import easyocr
     global _reader
     if _reader is None:
         logger.info("Loading EasyOCR...")
@@ -110,16 +110,17 @@ def analyze_image(image_input) -> ImageAnalysisResult:
         h, w = img_bgr.shape[:2]
         img_processed, steps = preprocess_for_ocr(img_bgr)
         ocr_result = run_ocr(img_processed)
+        faces = detect_faces(img_bgr)
         return ImageAnalysisResult(
             ocr=ocr_result,
             is_blurry=is_blurry(img_bgr),
-            has_faces=detect_faces(img_bgr) > 0,
-            face_count=detect_faces(img_bgr),
+            has_faces=faces > 0,
+            face_count=faces,
             image_width=w, image_height=h,
             format=fmt, preprocessing_applied=steps,
         )
     except Exception as e:
-        logger.error(f"image_analyzer error: {e}")
+        logger.error("Image analysis failed")
         empty = OCRResult(raw_text="", lines=[], confidence=0.0)
         return ImageAnalysisResult(ocr=empty, is_blurry=False, has_faces=False,
                                    face_count=0, image_width=0, image_height=0,
